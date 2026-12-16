@@ -104,6 +104,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;over
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e8eaed;font-size:14px}
 th{background:#eef1f5;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#5a626b}
 .warn{background:#fff4e5;border:1px solid #f5c26b;color:#7a4b00;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+.tbl a{color:#1a6dff;font-weight:600;text-decoration:none}
 .empty{background:#fff;padding:20px;border-radius:8px;margin-top:12px}
 .note{font-size:12px;color:#7a828b;margin-top:14px}
 """
@@ -126,9 +127,18 @@ def render(code):
     video = rows[0][idx["How To Send SPR (Video)"]]
     form = rows[0][idx["Report Issue (Form)"]]
     show = ["Student (first name)", "Class Completed", "SPR Due For (Class)", "Still With You", "SPR Status"]
-    head = "".join("<th>%s</th>" % html.escape(c) for c in show)
-    body_rows = "".join(
-        "<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(str(r[idx[c]])) for c in show) for r in rows)
+    link_i = idx.get("Open SPR (Link)")
+    head = "".join("<th>%s</th>" % html.escape(c) for c in show) + ("<th>Update SPR</th>" if link_i is not None else "")
+
+    def _row(r):
+        cells = "".join("<td>%s</td>" % html.escape(str(r[idx[c]])) for c in show)
+        if link_i is not None:
+            u = str(r[link_i] or "")
+            cells += ("<td><a href='%s'>Open SPR</a></td>" % html.escape(u, quote=True)
+                      if u.startswith("https://epicenter.codeyoung.com/") else "<td></td>")
+        return "<tr>%s</tr>" % cells
+
+    body_rows = "".join(_row(r) for r in rows)
     links = ""
     if str(video).startswith("https://"):
         links += "<a class='b1' href='%s'>How to send the SPR (video)</a>" % html.escape(video, quote=True)
@@ -143,7 +153,7 @@ def render(code):
         "to mentors who send SPRs on time.</div>"
         "<p>Can't find a topic, or facing any other issue? Tap <b>Report an issue</b> and describe it in detail "
         "so we can look into it.</p><div class='btns'>%s</div>"
-        "<table><tr>%s</tr>%s</table>"
+        "<table class='tbl'><tr>%s</tr>%s</table>"
         "<p class='note'>Updated automatically from the latest class data (can be up to a day behind).</p>"
         % (teacher, len(rows), links, head, body_rows))
 
