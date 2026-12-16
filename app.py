@@ -103,6 +103,7 @@ h1{font-size:20px;margin:8px 0 4px}p{margin:4px 0 12px;color:#4a5058}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;margin-top:12px}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e8eaed;font-size:14px}
 th{background:#eef1f5;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#5a626b}
+.warn{background:#fff4e5;border:1px solid #f5c26b;color:#7a4b00;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
 .empty{background:#fff;padding:20px;border-radius:8px;margin-top:12px}
 .note{font-size:12px;color:#7a828b;margin-top:14px}
 """
@@ -135,8 +136,13 @@ def render(code):
         links += "<a class='b2' href='%s'>Report an issue</a>" % html.escape(form, quote=True)
     return page(
         "<h1>Hi %s, %d student SPR(s) not sent yet</h1>"
-        "<p>After each milestone class (6, 12, 20, 30, 40, 48) open the student's SPR in your dashboard and "
-        "click <b>Send SPR</b>.</p><div class='btns'>%s</div>"
+        "<p><b>Goal:</b> parents receive each child's progress report (SPR) on time after every milestone class.</p>"
+        "<p>After classes 6, 12, 20, 30, 40 and 48, open the student's SPR in your dashboard and "
+        "click <b>Send SPR</b> within 24 hours.</p>"
+        "<div class='warn'>If SPRs are not sent on time, new batches may be paused and students may be moved "
+        "to mentors who send SPRs on time.</div>"
+        "<p>Can't find a topic, or facing any other issue? Tap <b>Report an issue</b> and describe it in detail "
+        "so we can look into it.</p><div class='btns'>%s</div>"
         "<table><tr>%s</tr>%s</table>"
         "<p class='note'>Updated automatically from the latest class data (can be up to a day behind).</p>"
         % (teacher, len(rows), links, head, body_rows))
