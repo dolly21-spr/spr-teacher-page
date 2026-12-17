@@ -30,6 +30,7 @@ METABASE_URL = os.environ.get("METABASE_URL", "").rstrip("/")
 METABASE_USER = os.environ.get("METABASE_USER", "")
 METABASE_PASS = os.environ.get("METABASE_PASS", "")
 CARD_ID = int(os.environ.get("CARD_ID", "5354"))
+LOOKUP_CARD_ID = int(os.environ.get("LOOKUP_CARD_ID", "5368"))
 PORT = int(os.environ.get("PORT", "8000"))
 CACHE_SECONDS = 300
 CODE_RE = re.compile(r"^[0-9a-f]{12}$")
@@ -55,9 +56,11 @@ def _login():
     _session["id"] = out["id"]
 
 
-def run_card(code):
+def run_card(code, card_id=None, pid="pc"):
     """Run the Metabase card for one teacher code. Returns (columns, rows)."""
+    card_id = card_id or CARD_ID
     params = [{
+        "id": pid,
         "type": "string/=",
         "target": ["variable", ["template-tag", "code"]],
         "value": [code],
@@ -68,7 +71,7 @@ def run_card(code):
                 _login()
             token = _session["id"]
         try:
-            res = _request("/api/card/%d/query" % CARD_ID, {"parameters": params}, token)
+            res = _request("/api/card/%d/query" % card_id, {"parameters": params}, token)
             break
         except urllib.error.HTTPError as err:
             if err.code in (401, 403) and attempt == 0:
@@ -120,8 +123,12 @@ def page(body):
 def render(code):
     cols, rows = get_data(code)
     if not rows:
-        return page("<h1>No pending SPRs found</h1><p>Either you are all caught up, or this link is not "
-                    "valid. Please use the link from your latest message.</p>")
+        _c, who = run_card(code, LOOKUP_CARD_ID, "tcode")
+        if who:
+            name = html.escape(str(who[0][0] or "Teacher"))
+            return page("<h1>Hi %s, all your SPRs are sent</h1><p>You have no pending SPRs right now. "
+                        "Thank you!</p>" % name)
+        return page("<h1>Link not valid</h1><p>Please use the link from your latest message.</p>")
     idx = {c: i for i, c in enumerate(cols)}
     teacher = html.escape(str(rows[0][idx["Teacher"]] or "Teacher"))
     video = rows[0][idx["How To Send SPR (Video)"]]
